@@ -125,8 +125,8 @@ void setup() {
 
   for (int i=0; i<count && i<999; i++) 
   {
-    char* id = (char*)malloc(4);
-    sprintf(id, "%d", i+1);
+    char* id = (char*)malloc(4+13);
+    sprintf(id, "%02X%02X%02X%02X%02X%02X-%d", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], i+1);
     HALight* light = new HALight(id, HALight::BrightnessFeature | HALight::RGBFeature);
     light->setName(mylightnames[i].c_str());
     light->onStateCommand(onStateCommand);
@@ -417,12 +417,15 @@ void onStateCommand(bool state, HALight* sender) {
   Serial.print(sender->getName());
   Serial.print("' UniqueId: ");
   Serial.print(sender->uniqueId());
+  Serial.print(" index: ");
+  Serial.print(atoi(sender->uniqueId()+13));
   Serial.print(" State: ");
   Serial.println(state);
   
   uint8_t data[] = { 0x22, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
   data[2] = state ? 0x80 : 0x00;
-  data[1] = atoi(sender->uniqueId());
+  data[1] = atoi(sender->uniqueId()+13);
+
 
   single_control(my_key, data);
   sender->setState(state); // report state back to the Home Assistant
@@ -433,13 +436,15 @@ void onBrightnessCommand(uint8_t brightness, HALight* sender) {
   Serial.print(sender->getName());
   Serial.print("' UniqueId: ");
   Serial.print(sender->uniqueId());
+  Serial.print(" index: ");
+  Serial.print(atoi(sender->uniqueId()+13));
   Serial.print(" Brightness: ");
   Serial.println(brightness);
 
   uint8_t data[] = { 0x22, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
   data[2] = brightness & 127;
-  data[1] = atoi(sender->uniqueId());
+  data[1] = atoi(sender->uniqueId()+13);
 
   single_control(my_key, data);
   sender->setBrightness(brightness); // report brightness back to the Home Assistant
@@ -450,6 +455,8 @@ void onColorTemperatureCommand(uint16_t temperature, HALight* sender) {
   Serial.print(sender->getName());
   Serial.print("' UniqueId: ");
   Serial.print(sender->uniqueId());
+  Serial.print(" index: ");
+  Serial.print(atoi(sender->uniqueId()+13));
   Serial.print(" Color temperature: ");
   Serial.println(temperature);
 
@@ -469,6 +476,8 @@ void onRGBColorCommand(HALight::RGBColor color, HALight* sender) {
   Serial.print(sender->getName());
   Serial.print(" UniqueId: ");
   Serial.print(sender->uniqueId());
+  Serial.print(" index: ");
+  Serial.print(atoi(sender->uniqueId()+13));
   Serial.print(" Red: ");
   Serial.print(color.red);
   Serial.print(" Green: ");
@@ -479,7 +488,7 @@ void onRGBColorCommand(HALight::RGBColor color, HALight* sender) {
   uint8_t data[] = { 0x72, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
   
   //ID: 
-  data[1] = atoi(sender->uniqueId());
+  data[1] = atoi(sender->uniqueId()+13);
   data[2] = sender->getCurrentBrightness() & 127;
   
   // HALight is a RGB light only, simulating WHITE for RGBW
